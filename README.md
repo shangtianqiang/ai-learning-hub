@@ -28,15 +28,15 @@
 
 | 首页 | 学习概览 |
 | --- | --- |
-| ![首页](assets/screenshots/home.png) | ![学习概览](assets/screenshots/dashboard.png) |
+| ![首页](https://shangtianqiang.github.io/ai-learning-hub/assets/screenshots/home.png) | ![学习概览](https://shangtianqiang.github.io/ai-learning-hub/assets/screenshots/dashboard.png) |
 | **学习进度** | **荣誉墙** |
-| ![学习进度](assets/screenshots/progress.png) | ![荣誉墙](assets/screenshots/honors.png) |
+| ![学习进度](https://shangtianqiang.github.io/ai-learning-hub/assets/screenshots/progress.png) | ![荣誉墙](https://shangtianqiang.github.io/ai-learning-hub/assets/screenshots/honors.png) |
 
 手机端：
 
 <p>
-  <img src="assets/screenshots/home-mobile.png" width="260" alt="手机端首页">
-  <img src="assets/screenshots/progress-mobile.png" width="260" alt="手机端学习进度">
+  <img src="https://shangtianqiang.github.io/ai-learning-hub/assets/screenshots/home-mobile.png" width="260" alt="手机端首页">
+  <img src="https://shangtianqiang.github.io/ai-learning-hub/assets/screenshots/progress-mobile.png" width="260" alt="手机端学习进度">
 </p>
 
 更多截图见 [`assets/screenshots/`](assets/screenshots/)，截图中的学习记录为演示数据。
