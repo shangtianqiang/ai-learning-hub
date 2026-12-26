@@ -26,11 +26,20 @@
 
 ## 页面截图
 
-| 桌面首页 | 移动端学习进度 |
+| 首页 | 学习概览 |
 | --- | --- |
-| ![](assets/report/home-desktop.png) | ![](assets/report/progress-mobile.png) |
+| ![首页](assets/screenshots/home.png) | ![学习概览](assets/screenshots/dashboard.png) |
+| **学习进度** | **荣誉墙** |
+| ![学习进度](assets/screenshots/progress.png) | ![荣誉墙](assets/screenshots/honors.png) |
 
-更多截图见 [`assets/report/`](assets/report/)。
+手机端：
+
+<p>
+  <img src="assets/screenshots/home-mobile.png" width="260" alt="手机端首页">
+  <img src="assets/screenshots/progress-mobile.png" width="260" alt="手机端学习进度">
+</p>
+
+更多截图见 [`assets/screenshots/`](assets/screenshots/)，截图中的学习记录为演示数据。
 
 ## 项目结构
 
@@ -50,7 +59,8 @@
 │   │   ├── engine.js       # 检索 / 推荐 / 组卷 / 统计
 │   │   ├── honors.js       # 等级徽章 / 荣誉墙规则
 │   │   └── app.js          # 路由 / 页面渲染 / 交互
-│   └── report/             # 测试报告截图
+│   ├── screenshots/        # 界面截图
+│   └── report/             # 测试报告截图（改版前）
 ├── 优化测试报告.html        # 界面优化与端到端测试报告
 ├── .nojekyll               # GitHub Pages 静态直出
 └── README.md
