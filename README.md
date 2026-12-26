@@ -10,7 +10,7 @@
 | --- | --- |
 | 门户首页 | <https://shangtianqiang.github.io/ai-learning-hub/> |
 | 学习工作台 | <https://shangtianqiang.github.io/ai-learning-hub/app.html> |
-| 优化测试报告 | <https://shangtianqiang.github.io/ai-learning-hub/%E4%BC%98%E5%8C%96%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%9A.html> |
+| 优化测试报告 | <https://shangtianqiang.github.io/ai-learning-hub/%E4%BC%98%E5%8C%96%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.html> |
 
 ## 功能概览
 
@@ -18,7 +18,8 @@
 - **随堂测验**：210 道题即时判分并给出解析，答错自动进入错题本。
 - **学习路径**：6 条路线，覆盖通识入门、机器学习、大模型应用、AI 产品落地、Agent 开发与 AI 安全合规；6 题测评按基础与目标推荐路径。
 - **练习与考试**：按主题随机组卷、错题重练、课程结课测验。
-- **进度追踪**：完成率、学习时长、连续天数、分类掌握度、能力雷达、26 周活跃度热力图与结业证书。
+- **进度追踪**：完成率、学习时长、连续天数、分类掌握度、能力雷达、活跃度热力图与结业证书。
+- **等级与荣誉墙**：L1–L5 五级专属徽章、12 枚课程徽章与 8 枚学习里程碑，由学习记录自动点亮，升级与结课时即时提示。
 - **收藏与笔记**：课时收藏、笔记自动保存，全部数据存储在本机 `localStorage`。
 - **全站搜索**：支持课程与课时检索，快捷键 `Ctrl K` / `⌘ K`。
 - **响应式布局**：适配桌面、平板、手机与 320px 窄屏，无后端依赖。
@@ -43,9 +44,11 @@
 │   │   ├── landing.css     # 门户样式
 │   │   └── app.css         # 工作台样式
 │   ├── js/
+│   │   ├── icons.js        # 首页与学习后台共用的图标
 │   │   ├── data.js         # 课程 / 课时 / 题库 / 路径 / 测评
 │   │   ├── store.js        # localStorage 状态与进度
 │   │   ├── engine.js       # 检索 / 推荐 / 组卷 / 统计
+│   │   ├── honors.js       # 等级徽章 / 荣誉墙规则
 │   │   └── app.js          # 路由 / 页面渲染 / 交互
 │   └── report/             # 测试报告截图
 ├── 优化测试报告.html        # 界面优化与端到端测试报告
@@ -92,5 +95,7 @@ http://127.0.0.1:8765/
 - GitHub Pages 源：`main` 分支 / 仓库根目录
 - 站点地址：<https://shangtianqiang.github.io/ai-learning-hub/>
 - 仓库地址：<https://github.com/shangtianqiang/ai-learning-hub>
+
+修改 CSS 或 JS 后，请同步更新 `index.html` 与 `app.html` 中资源链接末尾的版本号（如 `?v=20261226z`），否则访客的浏览器可能继续使用旧缓存。
 
 如果从仓库 fork 或重新部署，只需在 GitHub Pages 中选择 `main` 分支与 `/` 根目录即可。

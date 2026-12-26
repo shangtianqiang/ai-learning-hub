@@ -19,17 +19,26 @@ const DEFAULT_STATE = {
   activity: {},       // 'YYYY-MM-DD' -> 完成的课时数
   mistakes: [],       // 错题记录
   exams: {},          // courseSlug -> { score, total, at }
+  badges: null,       // 徽章 id -> 点亮时间；null 表示还没初始化
+  badgesSeen: 0,      // 已在荣誉墙看过的徽章数
   lastLesson: null
 };
 
-/* 等级阈值（按已完成课时数） */
+/* 等级条件：min = 已完成课时数，exams = 已通过的结课测验数，两项都要满足。
+   最高级要求学完全部课时并通过全部结课测验，与结业证书一致 */
 const LEVEL_RULES = [
-  { min: 0,  level: 'L1', name: '初探者' },
-  { min: 4,  level: 'L2', name: '学习者' },
-  { min: 12, level: 'L3', name: '实践者' },
-  { min: 24, level: 'L4', name: '进阶者' },
-  { min: 38, level: 'L5', name: '精通者' }
+  { min: 0,  exams: 0, level: 'L1', name: '初探者' },
+  { min: 10, exams: 0, level: 'L2', name: '学习者' },
+  { min: 30, exams: 1, level: 'L3', name: '实践者' },
+  { min: 60, exams: 4, level: 'L4', name: '进阶者' },
+  { min: TOTAL_LESSONS, exams: COURSES.length, level: 'L5', name: '精通者' }
 ];
+
+/* 测评是自评问卷，认定的起点等级最高到 L3 */
+const ASSESS_LEVEL_CAP = 2;
+
+/* 结课测验通过线 */
+const EXAM_PASS = 0.75;
 
 function todayStr(d) {
   const dt = d || new Date();
@@ -59,13 +68,22 @@ const Store = {
           lessons: isObj(saved.lessons) ? saved.lessons : {},
           activity: isObj(saved.activity) ? saved.activity : {},
           mistakes: isArr(saved.mistakes) ? saved.mistakes : [],
-          exams: isObj(saved.exams) ? saved.exams : {}
+          exams: isObj(saved.exams) ? saved.exams : {},
+          badges: isObj(saved.badges) ? saved.badges : null
         }
       : structuredClone(DEFAULT_STATE);
     return this.state;
   },
 
+  /* 学习记录变化后的回调，用来检测新徽章 */
+  onChange: null,
+
   save() {
+    this.persist();
+    if (this.onChange) this.onChange();
+  },
+
+  persist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
     } catch (e) {
@@ -197,15 +215,19 @@ const Store = {
   level() {
     const done = this.overall().done;
     let idx = 0;
-    LEVEL_RULES.forEach((r, i) => { if (done >= r.min) idx = i; });
+    const passed = this.passedExams();
+    LEVEL_RULES.forEach((r, i) => { if (done >= r.min && passed >= r.exams) idx = i; });
     // 测评认定的起点等级作为下限，避免刚测完等级又掉回 L1
     if (this.state.profile.assessed) {
-      const pi = LEVEL_RULES.findIndex(r => r.level === this.state.profile.level);
+      const pi = Math.min(ASSESS_LEVEL_CAP, LEVEL_RULES.findIndex(r => r.level === this.state.profile.level));
       if (pi > idx) idx = pi;
     }
     const cur = LEVEL_RULES[idx];
     const next = LEVEL_RULES[idx + 1] || null;
-    return { ...cur, next, toNext: next ? Math.max(0, next.min - done) : 0 };
+    const need = [];
+    if (next && next.min > done) need.push(`完成 ${next.min - done} 节课`);
+    if (next && next.exams > passed) need.push(`通过 ${next.exams - passed} 门结课测验`);
+    return { ...cur, next, need: need.join('、') };
   },
 
   /* ---------------- 错题 ---------------- */
@@ -215,6 +237,7 @@ const Store = {
       exist.chosen = item.chosen;
       exist.count = (exist.count || 1) + 1;
       exist.resolved = false;
+      exist.manual = false;
       exist.at = new Date().toISOString();
     } else {
       this.state.mistakes.push({ ...item, count: 1, resolved: false, at: new Date().toISOString() });
@@ -222,9 +245,10 @@ const Store = {
     this.save();
   },
 
-  resolveMistake(qid) {
+  /* manual：手动标记掌握，不计入「知错能改」徽章 */
+  resolveMistake(qid, manual) {
     this.state.mistakes.forEach(m => {
-      if (m.qid === qid) m.resolved = true;
+      if (m.qid === qid) { m.resolved = true; m.manual = !!manual; }
     });
     this.save();
   },
@@ -263,9 +287,21 @@ const Store = {
   },
 
   /* ---------------- 课程测验 ---------------- */
+  /* 重考保留最好成绩，避免重考失误导致等级与证书倒退 */
   saveExam(slug, score, total) {
+    const old = this.state.exams[slug];
+    if (old && old.total && old.score / old.total > score / total) return;
     this.state.exams[slug] = { score, total, at: new Date().toISOString() };
     this.save();
+  },
+
+  isExamPassed(slug) {
+    const e = this.state.exams[slug];
+    return !!(e && e.total && e.score / e.total >= EXAM_PASS);
+  },
+
+  passedExams() {
+    return COURSES.filter(c => this.isExamPassed(c.slug)).length;
   },
 
   getExam(slug) {
